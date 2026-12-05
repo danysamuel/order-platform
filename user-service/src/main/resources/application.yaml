@@ -12,3 +12,8 @@ spring:
 
 server:
   port: 8081
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-minutes: 60
+  refresh-expiration-days: 7
