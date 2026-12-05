@@ -1,8 +1,6 @@
 package au.com.mjcornerstone.productservice.controller;
 
-import au.com.mjcornerstone.productservice.dto.PageResponse;
-import au.com.mjcornerstone.productservice.dto.ProductRequest;
-import au.com.mjcornerstone.productservice.dto.ProductResponse;
+import au.com.mjcornerstone.productservice.dto.*;
 import au.com.mjcornerstone.productservice.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +9,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.net.URI;
 
 @RestController
@@ -47,4 +46,10 @@ public class ProductController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/reserve")
+    public ReserveResponse reserve(@Valid @RequestBody ReserveRequest req) {
+        return service.reserve(req);
+    }
+
 }
