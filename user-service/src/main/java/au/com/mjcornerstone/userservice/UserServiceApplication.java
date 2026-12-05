@@ -1,4 +1,4 @@
-package au.com.mjcornerstone.user_service;
+package au.com.mjcornerstone.userservice;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
