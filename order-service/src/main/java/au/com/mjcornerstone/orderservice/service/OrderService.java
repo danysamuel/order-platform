@@ -8,11 +8,14 @@ import au.com.mjcornerstone.orderservice.dto.OrderResponse;
 import au.com.mjcornerstone.orderservice.entity.Order;
 import au.com.mjcornerstone.orderservice.entity.OrderItem;
 import au.com.mjcornerstone.orderservice.entity.OrderStatus;
+import au.com.mjcornerstone.orderservice.event.OrderEventPublisher;
+import au.com.mjcornerstone.orderservice.event.OrderPlacedEvent;
 import au.com.mjcornerstone.orderservice.exception.OrderNotFoundException;
 import au.com.mjcornerstone.orderservice.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -22,6 +25,7 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductClient productClient;
+    private final OrderEventPublisher orderEventPublisher;
 
     public OrderResponse placeOrder(String userEmail, CreateOrderRequest req, String authHeader) {
         // 1. Reserve stock and get trusted prices from product-service (remote call, no DB transaction open)
@@ -50,9 +54,19 @@ public class OrderService {
         }
         order.setTotalAmount(total);
 
-        // 3. Save (save() runs in its own transaction)
-        return OrderResponse.from(orderRepository.save(order));
+        // 3. Save (save() runs in its own transaction and commits here)
+        Order saved = orderRepository.save(order);
+
+        // 4. Announce it — only after the order is safely committed
+        orderEventPublisher.publish(new OrderPlacedEvent(
+                saved.getId(),
+                saved.getUserEmail(),
+                saved.getTotalAmount(),
+                saved.getCreatedAt()));
+
+        return OrderResponse.from(saved);
     }
+
 
     @Transactional(readOnly = true)
     public List<OrderResponse> myOrders(String userEmail) {
