@@ -47,12 +47,11 @@ jobs:
         working-directory: ${{ matrix.service }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: >
-          ./mvnw -B verify
-          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-          -Dsonar.projectKey=danysamuel_order-platform-${{ matrix.service }}
-          -Dsonar.organization=danysamuel
-          -Dsonar.host.url=https://sonarcloud.io
+        run: |
+          ./mvnw -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            -Dsonar.projectKey=danysamuel_order-platform-${{ matrix.service }} \
+            -Dsonar.organization=danysamuel \
+            -Dsonar.host.url=https://sonarcloud.io
 
       - name: Upload test reports on failure
         if: failure()
