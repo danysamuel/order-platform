@@ -24,13 +24,17 @@ public class ProductClient {
     private final CircuitBreaker circuitBreaker;
     private final Retry retry;
 
-    public ProductClient(@Value("${services.product.base-url}") String baseUrl,
+    public ProductClient(RestClient.Builder restClientBuilder,
+                         @Value("${services.product.base-url}") String baseUrl,
                          CircuitBreaker productCircuitBreaker,
                          Retry productRetry) {
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(2));
         factory.setReadTimeout(Duration.ofSeconds(5));
-        this.restClient = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
+        this.restClient = restClientBuilder
+                .baseUrl(baseUrl)
+                .requestFactory(factory)
+                .build();
         this.circuitBreaker = productCircuitBreaker;
         this.retry = productRetry;
     }

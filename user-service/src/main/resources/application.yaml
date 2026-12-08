@@ -17,3 +17,8 @@ jwt:
   secret: ${JWT_SECRET}
   expiration-minutes: 60
   refresh-expiration-days: 7
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0

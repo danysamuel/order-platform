@@ -27,3 +27,11 @@ services:
   product:
     base-url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
 
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+
+logging:
+  level:
+    io.opentelemetry: DEBUG
